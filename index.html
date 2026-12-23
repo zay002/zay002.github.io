@@ -187,6 +187,79 @@
         }
       }
     </style>
+    <style>
+      .header-actions {
+        grid-row: 1;
+        grid-column: 2 / -1;
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: clamp(14px, 2vw, 24px);
+      }
+      #doomsday {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: black;
+        opacity: 0;
+      }
+      #doomsday img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+        opacity: 0;
+      }
+      #doomsday .atmosphere {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        mix-blend-mode: screen;
+        opacity: var(--art, 0);
+      }
+      #doomsday .spectrum {
+        position: absolute;
+        bottom: max(3vh, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(76vw, 760px);
+        height: clamp(36px, 7vh, 78px);
+      }
+      #doomsday:has(audio:not([hidden])) .spectrum { bottom: 80px; }
+      html.in-doomsday { overflow: hidden; }
+      .in-doomsday :is(.page-shell, .footer, .scroll-progress) {
+        z-index: 2;
+        opacity: var(--page-light, 1);
+        pointer-events: none;
+      }
+      .in-doomsday #doomsday { opacity: var(--night, 0); }
+      .in-doomsday #doomsday img { opacity: var(--art, 0); }
+      #return-home {
+        position: fixed;
+        z-index: 10000;
+        top: 16px;
+        right: 20px;
+        color: #fff;
+        background: transparent;
+        border: 0;
+        padding: 12px;
+        cursor: pointer;
+        opacity: .55;
+        font: 14px system-ui;
+      }
+      #return-home:is(:hover, :focus-visible) { opacity: 1; }
+      #doomsday audio:not([hidden]) {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: auto;
+        max-width: 90%;
+      }
+    </style>
   </head>
   <body>
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -203,10 +276,13 @@
             <a href="#robotics-journey">Robotics</a>
             <a href="#contact">Contact</a>
           </div>
-          <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
-            <span class="theme-toggle__icon" aria-hidden="true"></span>
-            <span data-theme-label>Light</span>
-          </button>
+          <div class="header-actions">
+            <button class="theme-toggle" type="button" aria-controls="doomsday" data-doomsday>Doomsday</button>
+            <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
+              <span class="theme-toggle__icon" aria-hidden="true"></span>
+              <span data-theme-label>Light</span>
+            </button>
+          </div>
         </nav>
 
         <section class="hero-grid">
@@ -859,5 +935,16 @@
         requestAnimationFrame(step);
       })();
     </script>
+    <div id="doomsday" aria-hidden="true">
+      <img src="assets/doomsday.jpeg" alt="Four riders towering over a burning city" fetchpriority="low">
+      <canvas class="atmosphere" width="1493" height="640" aria-hidden="true"></canvas>
+      <canvas class="spectrum" aria-hidden="true"></canvas>
+      <audio preload="none" controls hidden>
+        <source src="assets/end-of-the-world.m4a?v=2" type="audio/mp4">
+        <source src="assets/end-of-the-world.mp3" type="audio/mpeg">
+      </audio>
+    </div>
+    <button id="return-home" type="button" hidden>← Back</button>
+    <script src="doomsday.js"></script>
   </body>
 </html>
